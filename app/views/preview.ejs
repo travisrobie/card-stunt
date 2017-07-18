@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>EXPRESS</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script>document.write('<script src="http://' + (location.host || 'localhost').split(':')[0] + ':35729/livereload.js"></' + 'script>')</script>
+  <style>
+  
+
+  </style>
+</head>
+<body>
+      <div id="setup">
+      PW: <input type="password" name="seat" id="password"><br>
+      <input type="submit" value="Start Animation" id="submit">
+      </div>
+
+      <div id="preview">
+          <!-- <div class="row">
+            <div class="pixel"></div>
+            <div class="pixel"></div>
+            <div class="pixel"></div>
+            <div class="pixel"></div>
+          </div> -->
+      </div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.0.3/socket.io.js" integrity="sha256-sdmLD9jD1PIzq3KOQPNSGZYxjv76rds79Mnyk5JNp1M=" crossorigin="anonymous"></script>
+    <script
+  src="https://code.jquery.com/jquery-3.2.1.min.js"
+  integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4="
+  crossorigin="anonymous"></script>
+    <script>
+
+    $(function(){
+
+         var mySeat = "";
+         var frameData = <%- JSON.stringify(frameData) %>;
+
+         var pixel = {};
+
+         var seatNames = Object.keys(frameData.frames[0]);
+
+         console.log(frameData.dimensions.pixels);
+
+         console.log(frameData.frames[0]);
+
+         var socket = io('http://localhost:8080/');
+
+         var cardColor;
+
+         var animationPlaying = false;
+
+         console.log(frameData.frames[0]['r1s1']);
+
+         function setupPreview(){
+            var col = 0;
+            var row = 0;
+
+            var domString = "";
+            var currentRow;
+
+            var pixelNum = 0;
+
+            for(var r=0;r<frameData.dimensions.rows;r++){
+
+                  $('#preview').append("<div class='row'></div");
+                  currentRow = $('#preview .row').eq(r);
+
+                  for(var c=0;c<frameData.dimensions.cols;c++){
+                      currentRow.append("<div class='pixel'></div>");
+                      pixel[seatNames[pixelNum]] = currentRow.find('.pixel').eq(c);
+                      pixel[seatNames[pixelNum]].addClass(seatNames[pixelNum]);
+                      pixelNum++;
+                  }
+              }
+          }
+
+         $('#submit').click(function(){
+
+            if(animationPlaying){
+                socket.emit('stopAnimation', { pw: $('#password').val() });
+                animationPlaying = false;
+                $('input[type="submit"]').attr('value','Start Animation');
+            }else{
+                socket.emit('startAnimation', { pw: $('#password').val() });
+            }
+         });
+
+         function setAnimationPlaying(){
+          if(!animationPlaying){
+            animationPlaying = true;
+            $('input[type="submit"]').attr('value','Stop Animation');
+          }
+         }
+
+        function setCardColor(frame){
+           try{
+
+              for(var n=0;n<seatNames.length;n++){
+                  cardColor = "rgb(" + frameData.frames[frame][seatNames[n]].red + "," + frameData.frames[frame][seatNames[n]].green + "," + frameData.frames[frame][seatNames[n]].blue + ")"; 
+                  // console.log(cardColor);
+                  // unchanged pixels in animated gifs are set as opacity 0!!
+                  // if pixel is transparent, do not update.
+                  if(frameData.frames[frame][seatNames[n]].opacity != 0){
+                    pixel[seatNames[n]].css({'background-color':cardColor});
+                  }
+              }
+
+           }catch(e){
+              // console.log(e);
+           }
+        }
+        
+        socket.on('connect', function () {
+          // socket.send('hi');
+          socket.on('animationFrame', function (msg) {
+            setCardColor(msg);
+            setAnimationPlaying();
+          });
+        });
+
+        setupPreview();
+
+    }) 
+       
+    </script>
+</body>
+</html>

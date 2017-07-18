@@ -1,0 +1,33 @@
+@font-face {
+	font-family: graphic-black;
+	src: url("../fonts/Graphik-Super.otf") format("opentype");
+}
+@font-face {
+	font-family: graphic-bold;
+	src: url("../fonts/Graphik-Bold.otf") format("opentype");
+}
+@font-face {
+	font-family: graphic-med;
+	src: url("../fonts/Graphik-Medium.otf") format("opentype");
+}
+
+
+%sans-med{
+	font-family:'graphic-med', Helvetica, Arial, sans-serif;
+	font-weight:400;
+	// letter-spacing:rem(1);
+}
+%sans-bold{
+	font-family:'graphic-bold', Helvetica, Arial, sans-serif;
+	font-weight:600;
+	// letter-spacing:rem(1);
+}
+%sans-black{
+	font-family:'graphic-black', Helvetica, Arial, sans-serif;
+	font-weight:800;
+	// letter-spacing:rem(1);
+}
+
+$accent: #00ff73;
+$main-text: white;
+$borders: white;

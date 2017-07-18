@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>EXPRESS</title>
+	<link href="./css/main.css" rel="stylesheet">
+	<script>document.write('<script src="http://' + (location.host || 'localhost').split(':')[0] + ':35729/livereload.js"></' + 'script>')</script>
+  <style>
+  
+  </style>
+</head>
+<body>
+      <div id="setup">
+      Seat: <input type="text" name="seat" id="seatNumber"><br>
+      <input type="submit" value="Submit" id="submit">
+      </div>
+      <div id="seatName"></div>
+      <div id="card"></div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.0.3/socket.io.js" integrity="sha256-sdmLD9jD1PIzq3KOQPNSGZYxjv76rds79Mnyk5JNp1M=" crossorigin="anonymous"></script>
+    <script
+  src="https://code.jquery.com/jquery-3.2.1.min.js"
+  integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4="
+  crossorigin="anonymous"></script>
+    <script>
+
+       var mySeat = "";
+       var frameData = <%- JSON.stringify(frameData) %>;
+
+       var socket = io('http://localhost:8080/');
+
+       var cardColor;
+
+       console.log(frameData.frames[0]['r1s1']);
+
+       $('#submit').click(function(){
+          if($('input[type="text"]').val() != ""){
+            console.log("my seat is " + $('input[type="text"]').val());
+            mySeat = $('input[type="text"]').val();
+            $('#setup').hide();
+            $('#seatName').html(mySeat);
+          }
+       });
+
+      function setCardColor(frame){
+         try{
+          cardColor = "rgb(" + frameData.frames[frame][mySeat].red + "," + frameData.frames[frame][mySeat].green + "," + frameData.frames[frame][mySeat].blue + ")"; 
+            // console.log(cardColor);
+            // unchanged pixels in animated gifs are set as opacity 0!!
+            // if pixel is transparent, do not update.
+            if(frameData.frames[frame][mySeat].opacity != 0){
+              $('#card').css({'background-color':cardColor});
+            }
+
+         }catch(e){
+            // console.log(e);
+         }
+         
+       }
+
+      
+      socket.on('connect', function () {
+        // socket.send('hi');
+        socket.on('animationFrame', function (msg) {
+          setCardColor(msg);
+        });
+      });
+       
+    </script>
+</body>
+</html>
