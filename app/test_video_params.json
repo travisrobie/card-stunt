@@ -1,0 +1,10 @@
+{
+	"imageURL": "./public/images/smiley.gif",
+	"seatArray": [
+		["r1s1","r1s2","r1s3","r1s4"],
+		["r2s1","r2s2","r2s3","r2s4"],
+		["r3s1","r3s2","r3s3","r3s4"],
+		["r4s1","r4s2","r4s3","r4s4"]
+	],
+	"pw": "likeaboss"
+}
